@@ -32,6 +32,27 @@ jobs:
           command: pages deploy dist --project-name=cyber-dashboard
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Notify ntfy (success)
+        if: success()
+        continue-on-error: true
+        run: |
+          curl -fsS --max-time 20 \
+            -H "Title: ${{ github.event.repository.name }}" \
+            -H "Tags: white_check_mark" \
+            -d "Deploy succeeded" \
+            "https://ntfy.sh/${{ secrets.NTFY_BUILD }}"
+
+      - name: Notify ntfy (failure)
+        if: failure()
+        continue-on-error: true
+        run: |
+          curl -fsS --max-time 20 \
+            -H "Title: ${{ github.event.repository.name }}" \
+            -H "Priority: high" \
+            -H "Tags: rotating_light" \
+            -d "Deploy failed" \
+            "https://ntfy.sh/${{ secrets.NTFY_BUILD }}"
+
   tools:
     runs-on: ubuntu-latest
     defaults:
